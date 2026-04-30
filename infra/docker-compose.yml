@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      POSTGRES_DB:       hajj_tracker
+      POSTGRES_USER:     hajj_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hajj_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    volumes:
+      - redisdata:/data
+
+  api:
+    build: ./backend
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgresql://hajj_user:${POSTGRES_PASSWORD}@postgres:5432/hajj_tracker
+      REDIS_URL:    redis://redis:6379
+      JWT_SECRET:   ${JWT_SECRET}
+      PORT:         3001
+    ports:
+      - "3001:3001"
+
+  coordinator:
+    build:
+      context: ./frontend-coordinator
+      args:
+        VITE_API_URL: ${API_URL}
+    restart: always
+    ports:
+      - "5173:80"
+
+  supervisor:
+    build:
+      context: ./frontend-supervisor
+      args:
+        VITE_API_URL: ${API_URL}
+    restart: always
+    ports:
+      - "5174:80"
+
+volumes:
+  pgdata:
+  redisdata:

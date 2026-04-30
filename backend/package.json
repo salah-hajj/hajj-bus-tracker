@@ -1,0 +1,30 @@
+{
+  "name": "hajj-bus-tracker-api",
+  "version": "1.0.0",
+  "description": "نظام تتبع حافلات الحج",
+  "main": "src/index.js",
+  "scripts": {
+    "start":      "node src/index.js",
+    "dev":        "nodemon src/index.js",
+    "db:migrate": "node src/db/migrate.js",
+    "db:seed":    "node src/db/seed.js",
+    "db:reset":   "node src/db/reset.js",
+    "db:mock":    "node src/db/mockGenerator.js",
+    "db:mock50":  "node src/db/mockGenerator.js 50",
+    "db:mock20":  "node src/db/mockGenerator.js 20",
+    "setup":      "npm run db:migrate && npm run db:seed"
+  },
+  "dependencies": {
+    "express":    "^4.18.2",
+    "pg":         "^8.11.3",
+    "redis":      "^4.6.10",
+    "bcryptjs":   "^2.4.3",
+    "jsonwebtoken":"^9.0.2",
+    "cors":       "^2.8.5",
+    "dotenv":     "^16.3.1",
+    "uuid":       "^9.0.0"
+  },
+  "devDependencies": {
+    "nodemon":    "^3.0.1"
+  }
+}
