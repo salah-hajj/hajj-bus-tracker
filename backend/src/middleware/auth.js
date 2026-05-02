@@ -1,24 +1,19 @@
 const jwt = require('jsonwebtoken');
 
-function authMiddleware(req, res, next) {
-  const header = req.headers.authorization;
-  if (!header?.startsWith('Bearer ')) {
-    return res.status(401).json({ error: 'مطلوب تسجيل الدخول' });
-  }
+function auth(req, res, next) {
+  const h = req.headers.authorization;
+  if (!h?.startsWith('Bearer ')) return res.status(401).json({ error: 'Login required' });
   try {
-    const token = header.split(' ')[1];
-    req.user = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = jwt.verify(h.slice(7), process.env.JWT_SECRET);
     next();
   } catch {
-    return res.status(401).json({ error: 'جلسة منتهية، أعد تسجيل الدخول' });
+    res.status(401).json({ error: 'Session expired' });
   }
 }
 
-function requireSupervisor(req, res, next) {
-  if (req.user?.role !== 'supervisor') {
-    return res.status(403).json({ error: 'هذه الصفحة للمشرف فقط' });
-  }
+function supervisor(req, res, next) {
+  if (req.user?.role !== 'supervisor') return res.status(403).json({ error: 'Supervisor only' });
   next();
 }
 
-module.exports = { authMiddleware, requireSupervisor };
+module.exports = { auth, supervisor };
